@@ -1,0 +1,59 @@
+{
+  "name": "approval_flow",
+  "nodes": [
+    {
+      "parameters": {"path": "approval", "httpMethod": "POST", "responseMode": "lastNode"},
+      "id": "Webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Placeholder approval gate. Replace with Slack interactive approval.\n// Expected input: { approve: true/false, commit_message?: string }\nconst approve = !!$json.approve;\nreturn [{ json: { ...$json, approve } }];"
+      },
+      "id": "Gate",
+      "name": "Gate",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {"operation": "isTrue", "value1": "={{$json.approve}}"}
+          ]
+        }
+      },
+      "id": "Switch",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://writeups:8002/writeup/commit",
+        "method": "POST",
+        "jsonParameters": true,
+        "headerParametersJson": "={\"X-API-Key\": $env.WRITEUP_API_KEY}",
+        "bodyParametersJson": "={\"message\": ($json.commit_message || 'Approved writeup commit')}"
+      },
+      "id": "Commit",
+      "name": "Commit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [980, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "Gate", "type": "main", "index": 0}]]},
+    "Gate": {"main": [[{"node": "Switch", "type": "main", "index": 0}]]},
+    "Switch": {"main": [[{"node": "Commit", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1"
+}

@@ -1,0 +1,74 @@
+{
+  "name": "ingest_challenge",
+  "nodes": [
+    {
+      "parameters": {"path": "ingest-challenge", "httpMethod": "POST", "responseMode": "lastNode"},
+      "id": "Webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://availability:8001/check",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\"url\": $json.url}"
+      },
+      "id": "Availability",
+      "name": "Availability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Minimal classifier routing (placeholder)\nconst title = $json.title || '';\nconst snippet = ($node['Availability'].json.snippet || '');\nconst text = (title + ' ' + snippet).toLowerCase();\nlet category = 'misc';\nif (text.includes('sql') || text.includes('xss') || text.includes('http')) category = 'web';\nif (text.includes('rsa') || text.includes('cipher')) category = 'crypto';\nreturn [{ json: { ...$json, availability: $node['Availability'].json, category } }];"
+      },
+      "id": "Classify",
+      "name": "Classify",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {"operation": "equal", "value1": "={{$json.category}}", "value2": "web"}
+          ]
+        }
+      },
+      "id": "Switch",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://writeups:8002/writeup",
+        "method": "POST",
+        "jsonParameters": true,
+        "headerParametersJson": "={\"X-API-Key\": $env.WRITEUP_API_KEY}",
+        "bodyParametersJson": "={\"challenge_id\": $json.challenge_id, \"title\": $json.title, \"url\": $json.url, \"category\": $json.category, \"availability\": $json.availability}"
+      },
+      "id": "Writeup",
+      "name": "Writeup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1220, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "Availability", "type": "main", "index": 0}]]},
+    "Availability": {"main": [[{"node": "Classify", "type": "main", "index": 0}]]},
+    "Classify": {"main": [[{"node": "Switch", "type": "main", "index": 0}]]},
+    "Switch": {"main": [[{"node": "Writeup", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1"
+}

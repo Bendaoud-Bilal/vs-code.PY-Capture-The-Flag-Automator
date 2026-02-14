@@ -1,0 +1,46 @@
+Metadata-Version: 2.4
+Name: ctf-automator
+Version: 0.1.0
+Summary: Automated CTF solver + orchestration (FastAPI, MCP, n8n)
+Author: ctf-automator
+License: Proprietary
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.110
+Requires-Dist: uvicorn[standard]>=0.27
+Requires-Dist: pydantic>=2.6
+Requires-Dist: pydantic-settings>=2.2
+Requires-Dist: requests>=2.31
+Requires-Dist: httpx>=0.27
+Requires-Dist: pyjwt>=2.8
+Requires-Dist: docker>=7.0
+Requires-Dist: boto3>=1.34
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-cov>=5.0; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+
+# ctf-automator
+
+Automated CTF solver + orchestration stack (Python 3.11+, FastAPI, n8n, MCP, Docker sandboxing).
+
+## Dev setup
+
+Create a virtualenv and install:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+pytest
+```
+
+## Services (local)
+
+Each service is a FastAPI app. Example:
+
+```bash
+uvicorn availability_checker.service:app --host 127.0.0.1 --port 8001
+```
+
+Docker compose stack will be added under `infra/docker-compose.yml`.

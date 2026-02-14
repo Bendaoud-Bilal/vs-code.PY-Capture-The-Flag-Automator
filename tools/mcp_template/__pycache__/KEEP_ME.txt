@@ -1,0 +1,10 @@
+Dependency root kept: D:\1- all my files - DELL LATITUDE 7389\all desktop files\VS CODE\vs code.PY\ctf-automator\tools\mcp_template\__pycache__
+
+Project root (parent): D:\1- all my files - DELL LATITUDE 7389\all desktop files\VS CODE\vs code.PY\ctf-automator\tools\mcp_template
+
+Project manifest files found in parent (these were NOT removed):
+ - (none found in project root)
+
+No special files preserved inside this dependency root (all children were deleted).
+
+To reinstall: run package manager install commands from the project root (e.g., npm install, pip install -r requirements.txt, etc.)

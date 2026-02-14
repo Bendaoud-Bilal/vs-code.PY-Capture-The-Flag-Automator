@@ -1,0 +1,5 @@
+# Techs
+
+- PyProject
+- Python
+- pip

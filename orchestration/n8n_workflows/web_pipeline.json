@@ -1,0 +1,59 @@
+{
+  "name": "web_pipeline",
+  "nodes": [
+    {
+      "parameters": {"path": "web-pipeline", "httpMethod": "POST", "responseMode": "lastNode"},
+      "id": "Webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://mcp:8004/rpc",
+        "method": "POST",
+        "jsonParameters": true,
+        "headerParametersJson": "={\"Authorization\": 'Bearer ' + $env.MCP_JWT}",
+        "bodyParametersJson": "={\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tool.run\",\"params\":{\"tool\":\"alpine:3\",\"args\":[\"echo\",\"ffuf placeholder\"],\"timeout\":30,\"sandbox_id\": $json.challenge_id}}"
+      },
+      "id": "MCP-FFUF",
+      "name": "MCP-FFUF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [540, 260]
+    },
+    {
+      "parameters": {
+        "url": "http://mcp:8004/rpc",
+        "method": "POST",
+        "jsonParameters": true,
+        "headerParametersJson": "={\"Authorization\": 'Bearer ' + $env.MCP_JWT}",
+        "bodyParametersJson": "={\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tool.run\",\"params\":{\"tool\":\"alpine:3\",\"args\":[\"echo\",\"sqlmap placeholder\"],\"timeout\":30,\"sandbox_id\": $json.challenge_id}}"
+      },
+      "id": "MCP-SQLMAP",
+      "name": "MCP-SQLMAP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [540, 360]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract candidate flags from MCP stdout (placeholder)\nconst out = ($node['MCP-FFUF'].json.result?.stdout || '') + '\n' + ($node['MCP-SQLMAP'].json.result?.stdout || '');\nconst flags = Array.from(out.matchAll(/FLAG\{[^}]+\}/g)).map(m => m[0]);\nreturn [{ json: { ...$json, candidate_flags: flags, mcp: { ffuf: $node['MCP-FFUF'].json, sqlmap: $node['MCP-SQLMAP'].json } } }];"
+      },
+      "id": "Parse",
+      "name": "Parse",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [820, 310]
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "MCP-FFUF", "type": "main", "index": 0}, {"node": "MCP-SQLMAP", "type": "main", "index": 0}]]},
+    "MCP-FFUF": {"main": [[{"node": "Parse", "type": "main", "index": 0}]]},
+    "MCP-SQLMAP": {"main": [[{"node": "Parse", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1"
+}
